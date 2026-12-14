@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SiteForge 2.0 — Конструктор сайтов</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="brand">
+        <span class="brand-icon">S</span>
+        SiteForge <small>2.0</small>
+    </div>
+
+    <div class="project-info">
+        <input id="projectName" value="Новый проект"
+            maxlength="80" aria-label="Название проекта">
+        <small id="status">Сохранено</small>
+    </div>
+
+    <div class="toolbar">
+        <button id="undo" title="Отменить">↶</button>
+        <button id="redo" title="Вернуть">↷</button>
+        <span class="separator"></span>
+        <button data-device="desktop" class="active" title="Компьютер">🖥</button>
+        <button data-device="tablet" title="Планшет">▣</button>
+        <button data-device="mobile" title="Телефон">▯</button>
+        <button id="preview">▷ Просмотр</button>
+        <button id="code" class="primary">‹/› Экспорт кода</button>
+    </div>
+</header>
+
+<div class="workspace">
+
+    <aside class="sidebar">
+        <div class="side-title">Создание сайта</div>
+
+        <div class="side-tabs">
+            <button data-panel="elements" class="active">Элементы</button>
+            <button data-panel="layers">Структура</button>
+            <button data-panel="project">Проект</button>
+        </div>
+
+        <div id="elementsPanel" class="side-content">
+            <input id="search" placeholder="⌕ Найти элемент...">
+            <p class="hint">Нажмите на элемент или перетащите его на страницу.</p>
+            <div id="palette"></div>
+        </div>
+
+        <div id="layersPanel" class="side-content" hidden>
+            <h3>Блоки страницы</h3>
+            <div id="layers"></div>
+        </div>
+
+        <div id="projectPanel" class="side-content" hidden>
+            <h3>Управление проектом</h3>
+            <button id="newProject" class="wide">＋ Новый проект</button>
+            <button id="saveProject" class="wide">↓ Сохранить проект</button>
+            <button id="openProject" class="wide">↑ Открыть проект</button>
+            <input type="file" id="projectFile" accept=".json" hidden>
+
+            <hr>
+            <h3>Настройки сайта</h3>
+
+            <label>Язык сайта
+                <select id="siteLang">
+                    <option value="ru">Русский</option>
+                    <option value="uz">O'zbekcha</option>
+                    <option value="en">English</option>
+                </select>
+            </label>
+
+            <label>Описание для поисковых систем
+                <textarea id="siteDescription" rows="4"></textarea>
+            </label>
+
+            <label>Цвет страницы
+                <input type="color" id="siteBackground" value="#ffffff">
+            </label>
+
+            <p class="hint">Проект автоматически сохраняется в браузере.</p>
+        </div>
+    </aside>
+
+    <main class="editor">
+        <div class="editor-top">
+            <span>Страница / Главная</span>
+            <span id="dimensions">Desktop</span>
+            <span id="count">0 блоков</span>
+        </div>
+
+        <div class="canvas-wrap">
+            <div id="page" class="page">
+                <div class="browser">
+                    <div class="dots">
+                        <i></i><i></i><i></i>
+                    </div>
+                    <span id="pageTitle">Новый проект</span>
+                </div>
+                <div id="canvas" class="sf-site"></div>
+            </div>
+        </div>
+
+        <div class="editor-bottom">
+            <span>● Визуальный редактор</span>
+            <span>Ctrl+Z — отменить · Ctrl+S — сохранить</span>
+        </div>
+    </main>
+
+    <aside class="inspector">
+        <div class="side-title">Настройки элемента</div>
+
+        <div id="noSelection" class="no-selection">
+            <div class="empty-icon">✧</div>
+            <h3>Выберите элемент</h3>
+            <p>Нажмите на блок в центре страницы, чтобы изменить его оформление.</p>
+        </div>
+
+        <div id="properties" hidden>
+            <div class="inspector-heading">
+                <strong id="selectedName"></strong>
+                <button id="deselect" title="Снять выделение">✕</button>
+            </div>
+
+            <details open>
+                <summary>Содержимое</summary>
+                <div id="contentFields"></div>
+            </details>
+
+            <details open>
+                <summary>Дизайн и оформление</summary>
+                <div id="designFields"></div>
+            </details>
+
+            <details>
+                <summary>Размеры и расположение</summary>
+                <div id="layoutFields"></div>
+            </details>
+
+            <details>
+                <summary>Дополнительные настройки</summary>
+                <div id="advancedFields"></div>
+            </details>
+
+            <div class="property-actions">
+                <div class="two">
+                    <button id="moveUp">↑ Выше</button>
+                    <button id="moveDown">↓ Ниже</button>
+                </div>
+                <button id="duplicate" class="wide">⧉ Дублировать</button>
+                <button id="remove" class="wide danger">Удалить элемент</button>
+            </div>
+        </div>
+    </aside>
+
+</div>
+
+<div id="previewModal" class="modal" hidden>
+    <div class="modal-header">
+        <strong>Предпросмотр сайта</strong>
+        <button id="closePreview">✕ Закрыть</button>
+    </div>
+    <div class="preview-body">
+        <iframe id="previewFrame" title="Предпросмотр"
+            sandbox="allow-scripts"></iframe>
+    </div>
+</div>
+
+<div id="codeModal" class="modal" hidden>
+    <div class="modal-header">
+        <strong>Исходный код вашего сайта</strong>
+        <button id="closeCode">✕ Закрыть</button>
+    </div>
+
+    <div class="code-container">
+        <h2>Сайт готов к экспорту</h2>
+        <p>Скопируйте или скачайте три файла в одну папку.</p>
+
+        <div class="code-tabs">
+            <button data-code="html" class="active">index.html</button>
+            <button data-code="css">style.css</button>
+            <button data-code="js">script.js</button>
+        </div>
+
+        <textarea id="codeOutput" readonly spellcheck="false"></textarea>
+
+        <div class="code-actions">
+            <button id="copyCode">⧉ Копировать код</button>
+            <button id="downloadCode" class="primary">↓ Скачать файл</button>
+            <button id="downloadSingle">↓ Сайт одним HTML-файлом</button>
+        </div>
+    </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+</body>
+</html>
